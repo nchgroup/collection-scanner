@@ -2,7 +2,7 @@ const newman = require('newman');
 const colors = require('colors/safe');
 const path = require('path');
 const BaseScanner = require('../core/BaseScanner');
-const { CollectionUtils, ResponseUtils } = require('../utils/utils');
+const { CollectionUtils } = require('../utils/utils');
 
 /**
  * Scanner para ejecución normal de la colección
@@ -21,16 +21,24 @@ class RunScanner extends BaseScanner {
     }
 
     async executeSequential() {
-        newman.run(this.getNewmanConfig())
-            .on('start', (err, args) => {
-                if (err) {
-                    console.error('Error al iniciar: ', err);
-                    return;
-                }
-            })
-            .on('request', (err, args) => {
-                this.handleRequest(err, args);
-            });
+        await new Promise((resolve, reject) => {
+            newman.run(this.getNewmanConfig())
+                .on('start', (err) => {
+                    if (err) reject(err);
+                })
+                .on('request', (err, args) => {
+                    this.handleRequest(err, args);
+                })
+                .once('done', (err) => {
+                    if (err) {
+                        reject(err);
+                        return;
+                    }
+
+                    resolve();
+                })
+                .once('error', reject);
+        });
     }
 
     handleRequest(err, args, requestItem = null) {
@@ -39,7 +47,7 @@ class RunScanner extends BaseScanner {
             return;
         }
         if (!args.response) {
-            console.log('No se recibió ninguna respuesta');
+            console.error('No se recibió ninguna respuesta');
             return;
         }
 
@@ -56,10 +64,8 @@ class RunScanner extends BaseScanner {
                 endpoint: { name, full_name: fullName, method, url },
                 result: {
                     status: 'info',
-                    http_code: responseCode,
-                    http_status: responseStatus
-                },
-                response: ResponseUtils.getResponseBody(args.response.stream, this.config.responseLimit)
+                    http_code: responseCode
+                }
             });
             return;
         }

@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "A cURL reporter for Newman.",
   "main": "cli.js",
+  "scripts": {
+    ".": "node cli.js"
+  },
   "author": "Vay3t",
   "license": "MIT",
   "repository": {

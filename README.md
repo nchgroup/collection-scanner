@@ -29,8 +29,8 @@ Options:
 
 ```bash
 git clone https://gitlab.com/nchgroup/collection-scanner.git
-cd collection-scanner/src
-npm install .
+cd collection-scanner
+npm install
 ```
 
 # Run
@@ -45,4 +45,28 @@ node cli.js \
     -r 350 \
     -k \
     -v
+```
+
+The same command can be run through npm from the project root. Use `--` so npm
+forwards the options to the scanner:
+
+```bash
+npm run . -- \
+    -c ./project.postman_collection.json \
+    -e ./project.postman_environment.json \
+    -s run \
+    --json
+```
+
+When `run` is used with `--json`, stdout contains one entry per request with only
+the HTTP method, URL, and status code:
+
+```json
+[
+  {
+    "method": "GET",
+    "url": "https://api.example.com/users",
+    "status_code": 200
+  }
+]
 ```

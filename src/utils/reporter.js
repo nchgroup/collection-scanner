@@ -54,6 +54,14 @@ class ScanReporter {
      * @returns {Object}
      */
     getReport() {
+        if (this.config.scanType === 'run') {
+            return this.findings.map(finding => ({
+                method: finding.endpoint.method,
+                url: finding.endpoint.url,
+                status_code: finding.result.http_code
+            }));
+        }
+
         return {
             scan: {
                 type: this.config.scanType,

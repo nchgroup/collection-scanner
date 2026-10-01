@@ -1,0 +1,10 @@
+{
+  "name": "collection-scanner-workspace",
+  "private": true,
+  "workspaces": [
+    "src"
+  ],
+  "scripts": {
+    ".": "node src/cli.js"
+  }
+}

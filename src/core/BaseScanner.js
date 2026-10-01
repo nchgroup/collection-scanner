@@ -29,9 +29,13 @@ class BaseScanner {
             await this.executeSequential();
         } else {
             // Ejecución paralela con threads
-            console.log(colors.cyan(`[INFO] Ejecutando ${requests.length} requests con ${this.config.threads} threads paralelos\n`));
+            if (!this.config.jsonOutput) {
+                console.log(colors.cyan(`[INFO] Ejecutando ${requests.length} requests con ${this.config.threads} threads paralelos\n`));
+            }
             await ConcurrencyUtils.executeRequestsWithThreads(requests, requestHandler, this.config.threads);
-            console.log(colors.green('\n[✓] Ejecución paralela completada'));
+            if (!this.config.jsonOutput) {
+                console.log(colors.green('\n[✓] Ejecución paralela completada'));
+            }
         }
     }
 

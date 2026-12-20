@@ -1,10 +1,8 @@
 {
   "name": "collection-scanner-workspace",
   "private": true,
-  "workspaces": [
-    "src"
-  ],
   "scripts": {
-    ".": "node src/cli.js"
-  }
+    "scan": "node src/cli.js"
+  },
+  "packageManager": "pnpm@12.30.1"
 }

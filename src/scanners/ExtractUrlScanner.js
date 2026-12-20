@@ -1,6 +1,5 @@
 const newman = require('newman');
 const colors = require('colors/safe');
-const path = require('path');
 const BaseScanner = require('../core/BaseScanner');
 const { CollectionUtils } = require('../utils/utils');
 
@@ -14,8 +13,7 @@ class ExtractUrlScanner extends BaseScanner {
     }
 
     async run() {
-        const collectionPath = path.resolve(this.config.collectionFile);
-        const collection = require(collectionPath);
+        const collection = this.config.loadCollection();
         const requests = CollectionUtils.extractRequestsFromCollection(collection);
 
         await this.executeRequests(requests, this.createRequestHandler(collection, this.handleRequest.bind(this)));

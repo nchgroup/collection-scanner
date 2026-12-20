@@ -1,6 +1,5 @@
 const newman = require('newman');
 const colors = require('colors/safe');
-const path = require('path');
 const BaseScanner = require('../core/BaseScanner');
 const { CollectionUtils } = require('../utils/utils');
 
@@ -13,8 +12,7 @@ class RateLimitScanner extends BaseScanner {
     }
 
     async run() {
-        const collectionPath = path.resolve(this.config.collectionFile);
-        const collection = require(collectionPath);
+        const collection = this.config.loadCollection();
         const requests = CollectionUtils.extractRequestsFromCollection(collection);
 
         if (!this.config.jsonOutput) {
@@ -153,7 +151,7 @@ class RateLimitScanner extends BaseScanner {
 
             newman.run({
                 collection: singleRequestCollection,
-                environment: this.config.environmentPath,
+                environment: this.config.getEnvironment(),
                 insecure: this.config.insecureReq,
                 verbose: false
             })

@@ -60,7 +60,7 @@ class BaseScanner {
 
                 newman.run({
                     collection: singleRequestCollection,
-                    environment: this.config.environmentPath,
+                    environment: this.config.getEnvironment(),
                     insecure: this.config.insecureReq,
                     verbose: false
                 })

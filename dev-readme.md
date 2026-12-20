@@ -6,7 +6,6 @@ La aplicación ha sido refactorizada para seguir principios de diseño modular y
 
 ```
 src/
-├── index.js                   # Punto de entrada principal
 ├── cli.js                     # CLI
 ├── config/
 │   └── config.js              # Gestión centralizada de configuración
@@ -20,7 +19,9 @@ src/
 │   ├── CorsScanner.js         # Scanner para pruebas CORS
 │   └── RateLimitScanner.js    # Scanner para pruebas de rate limit
 └── utils/
-    └── utils.js               # Utilidades compartidas
+    ├── utils.js               # Utilidades compartidas
+    ├── loader.js              # Carga colecciones/entornos Postman y Bruno (autodetecta)
+    └── oauth2.js              # Obtiene tokens OAuth2 para colecciones Bruno
 ```
 
 ## Beneficios de la Refactorización

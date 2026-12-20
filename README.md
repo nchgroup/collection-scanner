@@ -1,18 +1,18 @@
 # collection-scanner
 
-[WIP] Postman collection scanner for busyman
+[WIP] Collection Scanner (Postman/Bruno) for busyman
 
 # Help
 
 ```
-Usage: cli [options]
+Usage: collection-scanner [options]
 
-Postman Collection Scanner
+Collection Scanner (Postman/Bruno)
 
 Options:
   -V, --version               output the version number
-  -c, --collection <type>     Path to the Postman collection
-  -e, --environment <type>    Path to the Postman environment
+  -c, --collection <type>     Path to the collection (Postman JSON, Bruno directory or Bruno JSON export; auto-detected)
+  -e, --environment <type>    Path to the environment (Postman JSON, Bruno .bru or Bruno JSON)
   -A, --authorization <type>  Token to use for authentication
   -x, --proxy <type>          Proxy to use for requests (format: http://proxy:port or http://user:pass@proxy:port)
   -s, --scan <type>           Scan type, please choice: {run, extract-urls, no-auth, cors, ratelimit}
@@ -28,10 +28,20 @@ Options:
 # Install
 
 ```bash
-git clone https://gitlab.com/nchgroup/collection-scanner.git
+git clone https://github.com/nchgroup/collection-scanner.git
 cd collection-scanner
-npm install
+pnpm install
 ```
+
+## Global command (optional)
+
+```bash
+cd src
+pnpm add --global link:.
+```
+
+This links the checkout, so `collection-scanner` works from any folder and picks
+up local edits. Remove it with `pnpm remove --global collection-scanner`.
 
 # Run
 
@@ -47,11 +57,11 @@ node cli.js \
     -v
 ```
 
-The same command can be run through npm from the project root. Use `--` so npm
-forwards the options to the scanner:
+The same command can be run through pnpm from the project root (`pnpm scan`
+forwards the options to the scanner):
 
 ```bash
-npm run . -- \
+pnpm scan \
     -c ./project.postman_collection.json \
     -e ./project.postman_environment.json \
     -s run \

@@ -1,7 +1,8 @@
 /**
  * Configuración centralizada de la aplicación
  */
-const path = require('path');
+const { loadCollection, resolveEnvironment } = require('../utils/loader');
+const { resolveOAuth2 } = require('../utils/oauth2');
 
 class Config {
     constructor() {
@@ -17,6 +18,8 @@ class Config {
         this.repeat = 1;
         this.jsonOutput = false;
         this.reporter = null;
+        this._loaded = null;
+        this._environment = undefined;
     }
 
     /**
@@ -69,15 +72,60 @@ class Config {
      * Obtiene la configuración de Newman
      * @returns {Object} - Configuración para Newman
      */
+    /**
+     * Loads the collection (Postman or Bruno, auto-detected). Cached.
+     * @returns {Object} - Postman-format collection
+     */
+    loadCollection() {
+        if (!this._loaded) {
+            this._loaded = loadCollection(this.collectionFile);
+        }
+        return this._loaded.collection;
+    }
+
+    /**
+     * Async setup before scanning: fetches OAuth2 tokens for Bruno collections.
+     */
+    async prepare() {
+        const collection = this.loadCollection();
+        if (this._loaded.format === 'bruno') {
+            await resolveOAuth2(collection, {
+                environment: this.getEnvironment(),
+                token: this.token,
+                proxy: this.proxyURL,
+                insecure: this.insecureReq
+            });
+        }
+    }
+
+    /**
+     * Detected collection format ('postman' | 'bruno')
+     */
+    get collectionFormat() {
+        this.loadCollection();
+        return this._loaded.format;
+    }
+
+    /**
+     * Environment in a form newman accepts (path or object). Cached.
+     */
+    getEnvironment() {
+        if (this._environment === undefined) {
+            this._environment = resolveEnvironment(this.environmentPath) || null;
+        }
+        return this._environment || undefined;
+    }
+
     getNewmanConfig() {
         const config = {
-            collection: require(path.resolve(this.collectionFile)),
+            collection: this.loadCollection(),
             insecure: this.insecureReq,
             verbose: this.verbose
         };
 
-        if (this.environmentPath) {
-            config.environment = this.environmentPath;
+        const environment = this.getEnvironment();
+        if (environment) {
+            config.environment = environment;
         }
 
         return config;
@@ -89,7 +137,7 @@ class Config {
     display() {
         const colors = require('colors/safe');
         console.log(colors.cyan("[DEBUG] Configuración:"));
-        console.log(colors.cyan(`  - Collection: ${this.collectionFile}`));
+        console.log(colors.cyan(`  - Collection: ${this.collectionFile} (${this.collectionFormat})`));
         console.log(colors.cyan(`  - Environment: ${this.environmentPath}`));
         console.log(colors.cyan(`  - Proxy: ${this.proxyURL || 'No configurado'}`));
         console.log(colors.cyan(`  - Scan Type: ${this.scanType}`));

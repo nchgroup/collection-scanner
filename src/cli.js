@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // Suprimir advertencias de deprecación específicas
 process.noDeprecation = true;
 
@@ -8,7 +9,7 @@ const ScannerFactory = require('./scanners/ScannerFactory');
 const { ProxyUtils } = require('./utils/utils');
 const ScanReporter = require('./utils/reporter');
 
-const nameProject = "Postman Collection Scanner";
+const nameProject = "Collection Scanner (Postman/Bruno)";
 
 // Configurar manejo de advertencias
 const originalEmitWarning = process.emitWarning;
@@ -45,6 +46,7 @@ class CollectionScannerCLI {
      */
     setupCommander() {
         program
+            .name('collection-scanner')
             .version('1.0.0')
             .description(nameProject)
             .option('-c, --collection <type>', 'Path to the Postman collection')
@@ -145,6 +147,8 @@ class CollectionScannerCLI {
             if (this.config.jsonOutput) {
                 this.config.reporter = new ScanReporter(this.config);
             }
+
+            await this.config.prepare();
 
             const scanner = ScannerFactory.createScanner(this.config.scanType, this.config);
 
